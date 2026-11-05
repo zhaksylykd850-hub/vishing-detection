@@ -1,8 +1,9 @@
+import json
 import os
 import re
+import shutil
 import tempfile
 import joblib
-import numpy as np
 from flask import Flask, jsonify, render_template_string, request
 
 # ---------------------------------------------------------------------------
@@ -10,15 +11,27 @@ from flask import Flask, jsonify, render_template_string, request
 # ---------------------------------------------------------------------------
 _whisper_model = None
 
+def ensure_ffmpeg():
+    """Делает ffmpeg доступным для Whisper: FFMPEG_DIR, PATH или imageio-ffmpeg."""
+    ffmpeg_dir = os.environ.get("FFMPEG_DIR")
+    if not ffmpeg_dir and shutil.which("ffmpeg") is None:
+        # Whisper вызывает команду "ffmpeg", а в imageio-ffmpeg файл назван иначе
+        import imageio_ffmpeg
+        ffmpeg_dir = os.path.join(tempfile.gettempdir(), "vishing-ffmpeg")
+        os.makedirs(ffmpeg_dir, exist_ok=True)
+        target = os.path.join(ffmpeg_dir, "ffmpeg.exe" if os.name == "nt" else "ffmpeg")
+        if not os.path.exists(target):
+            shutil.copy2(imageio_ffmpeg.get_ffmpeg_exe(), target)
+    if ffmpeg_dir:
+        os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+
+
 def get_whisper():
     global _whisper_model
     if _whisper_model is None:
         try:
             import whisper
-            # ffmpeg должен быть в PATH, либо укажи папку с ним в FFMPEG_DIR
-            ffmpeg_dir = os.environ.get("FFMPEG_DIR")
-            if ffmpeg_dir:
-                os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+            ensure_ffmpeg()
             _whisper_model = whisper.load_model("base", device="cpu")
         except ImportError:
             raise RuntimeError("openai-whisper не установлен. Запусти: pip install openai-whisper")
@@ -30,61 +43,34 @@ def get_whisper():
 # ---------------------------------------------------------------------------
 RESULTS_DIR = os.environ.get("RESULTS_DIR", "results_new2")
 
-def load_models():
-    """results_new2/ қалтасынан барлық модельдерді жүктейді."""
-    loaded = {}
+def load_best_model() -> dict:
+    """Загружает только лучшую модель, выбранную train_models_new.py."""
+    summary_path = os.path.join(RESULTS_DIR, "results_summary.json")
+    if not os.path.exists(summary_path):
+        raise FileNotFoundError(
+            f"{summary_path} не найден. Сначала запусти: python train_models_new.py"
+        )
+    with open(summary_path, encoding="utf-8") as f:
+        name = json.load(f)["best_model"]
 
-    # ── 1. CNN-LSTM (негізгі үздік модель) ──────────────────────────────────
-    cnn_path = os.path.join(RESULTS_DIR, "best_model.keras")
-    if not os.path.exists(cnn_path):
-        # fallback: model_CNN_LSTM_optimized.keras
-        cnn_path = os.path.join(RESULTS_DIR, "model_CNN_LSTM_optimized.keras")
-
-    if os.path.exists(cnn_path):
-        try:
-            import tensorflow as tf
-            loaded["cnn_lstm"] = tf.keras.models.load_model(cnn_path)
-            print(f"✅ CNN-LSTM жүктелді: {cnn_path}")
-        except Exception as e:
-            print(f"⚠️  CNN-LSTM жүктелмеді: {e}")
-    else:
-        raise FileNotFoundError(f"CNN-LSTM модель табылмады: {cnn_path}")
-
-    # ── 2. Keras Tokenizer ───────────────────────────────────────────────────
-    for tok_name in ["best_model_tokenizer.pkl", "keras_tokenizer.pkl"]:
-        tok_path = os.path.join(RESULTS_DIR, tok_name)
-        if os.path.exists(tok_path):
-            loaded["keras_tokenizer"] = joblib.load(tok_path)
-            print(f"✅ Keras Tokenizer жүктелді: {tok_path}")
-            break
-    if "keras_tokenizer" not in loaded:
-        raise FileNotFoundError("Keras tokenizer табылмады (best_model_tokenizer.pkl / keras_tokenizer.pkl)")
-
-    # ── 3. NB + ruBERT ───────────────────────────────────────────────────────
-    nb_path = os.path.join(RESULTS_DIR, "model_NB_BERT.pkl")
-    if os.path.exists(nb_path):
-        loaded["nb_rubert"] = joblib.load(nb_path)
-        print(f"✅ NB+ruBERT жүктелді: {nb_path}")
-
-    # ── 4. ruBERT Encoder ────────────────────────────────────────────────────
-    enc_path = os.path.join(RESULTS_DIR, "rubert_encoder.pkl")
-    if os.path.exists(enc_path):
-        loaded["rubert_encoder"] = joblib.load(enc_path)
-        print(f"✅ ruBERT Encoder жүктелді: {enc_path}")
-
-    # ── 5. ruBERT + Ensemble ─────────────────────────────────────────────────
-    ens_path = os.path.join(RESULTS_DIR, "model_SBERT_Ensemble.pkl")
-    if os.path.exists(ens_path):
-        loaded["rubert_ensemble"] = joblib.load(ens_path)
-        print(f"✅ ruBERT+Ensemble жүктелді: {ens_path}")
-
-    return loaded
+    if name == "CNN-LSTM (optimized)":
+        import tensorflow as tf
+        return {
+            "name":      name,
+            "model":     tf.keras.models.load_model(os.path.join(RESULTS_DIR, "best_model.keras")),
+            "tokenizer": joblib.load(os.path.join(RESULTS_DIR, "best_model_tokenizer.pkl")),
+        }
+    return {
+        "name":    name,
+        "model":   joblib.load(os.path.join(RESULTS_DIR, "best_model.pkl")),
+        "encoder": joblib.load(os.path.join(RESULTS_DIR, "best_model_rubert.pkl")),
+    }
 
 
 print(f"📂 Модельдер қалтасы: {RESULTS_DIR}")
-MODELS = load_models()
-MODEL_NAME = "CNN-LSTM"   # негізгі үздік модель
-print(f"🚀 Негізгі модель: {MODEL_NAME}")
+BEST_MODEL = load_best_model()
+MODEL_NAME = BEST_MODEL["name"]
+print(f"🚀 Модель: {MODEL_NAME}")
 
 
 # ---------------------------------------------------------------------------
@@ -124,94 +110,31 @@ def get_suspicious_segments(text: str) -> list:
 
 
 # ---------------------------------------------------------------------------
-# Болжау — CNN-LSTM негізгі, fallback: ruBERT+Ensemble → NB+ruBERT
+# Болжау — только лучшая модель, без запасных вариантов
 # ---------------------------------------------------------------------------
 MAX_LEN = 100   # должно совпадать с MAX_LEN в train_models_new.py
 
-def predict_cnn_lstm(text: str) -> dict:
-    """CNN-LSTM арқылы болжау."""
-    tokenizer = MODELS["keras_tokenizer"]
-    model     = MODELS["cnn_lstm"]
-
-    from tensorflow.keras.preprocessing.sequence import pad_sequences
-    seq = tokenizer.texts_to_sequences([text])
-    X   = pad_sequences(seq, maxlen=MAX_LEN, padding="post", truncating="post")
-    proba = model.predict(X, verbose=0)[0]
-
-    # Binary: shape (1,) немесе (2,)
-    if proba.shape[0] == 1:
-        fraud_prob = float(proba[0])
-        pred       = 1 if fraud_prob >= 0.5 else 0
-    else:
-        fraud_prob = float(proba[1])
-        pred       = int(np.argmax(proba))
-
-    return {
-        "predicted_class_raw": pred,
-        "fraud_probability":   fraud_prob,
-        "normal_probability":  1.0 - fraud_prob,
-        "model_used":          "CNN-LSTM",
-    }
-
-
-def predict_rubert_ensemble(text: str) -> dict:
-    """ruBERT + Ensemble арқылы болжау."""
-    encoder = MODELS["rubert_encoder"]
-    model   = MODELS["rubert_ensemble"]
-    emb     = encoder.encode([text], convert_to_numpy=True)
-    pred    = model.predict(emb)[0]
-    proba   = model.predict_proba(emb)[0]
-    fraud_prob = float(proba[1]) if len(proba) > 1 else float(proba[0])
-    return {
-        "predicted_class_raw": int(pred),
-        "fraud_probability":   fraud_prob,
-        "normal_probability":  1.0 - fraud_prob,
-        "model_used":          "ruBERT + Ensemble",
-    }
-
-
-def predict_nb_rubert(text: str) -> dict:
-    """NB + ruBERT арқылы болжау."""
-    encoder = MODELS.get("rubert_encoder")
-    model   = MODELS["nb_rubert"]
-    if encoder is not None:
-        X = encoder.encode([text], convert_to_numpy=True)
-    else:
-        # fallback: TF-IDF style sparse (жоқ болса қате шығады)
-        raise RuntimeError("rubert_encoder жүктелмеген, NB+ruBERT қолдана алмайды.")
-    pred    = model.predict(X)[0]
-    proba   = model.predict_proba(X)[0]
-    fraud_prob = float(proba[1]) if len(proba) > 1 else float(proba[0])
-    return {
-        "predicted_class_raw": int(pred),
-        "fraud_probability":   fraud_prob,
-        "normal_probability":  1.0 - fraud_prob,
-        "model_used":          "NB + ruBERT",
-    }
-
-
 def predict(text: str) -> dict:
-    """Негізгі модель: CNN-LSTM → ruBERT+Ensemble → NB+ruBERT."""
+    """Считает вероятность мошенничества лучшей моделью."""
     # Текст не чистим: модели обучены на text_label_preprocessed.csv без очистки,
     # а прежняя очистка к тому же удаляла казахские буквы и цифры.
-    text = text.strip()
+    text  = text.strip()
+    model = BEST_MODEL["model"]
 
-    if "cnn_lstm" in MODELS and "keras_tokenizer" in MODELS:
-        try:
-            return predict_cnn_lstm(text)
-        except Exception as e:
-            print(f"⚠️ CNN-LSTM қате: {e}. ruBERT+Ensemble-ге ауысамыз.")
+    if "tokenizer" in BEST_MODEL:
+        from tensorflow.keras.preprocessing.sequence import pad_sequences
+        seq = BEST_MODEL["tokenizer"].texts_to_sequences([text])
+        X   = pad_sequences(seq, maxlen=MAX_LEN, padding="post", truncating="post")
+        fraud_prob = float(model.predict(X, verbose=0)[0][0])
+    else:
+        emb = BEST_MODEL["encoder"].encode([text], convert_to_numpy=True)
+        fraud_prob = float(model.predict_proba(emb)[0][1])
 
-    if "rubert_encoder" in MODELS and "rubert_ensemble" in MODELS:
-        try:
-            return predict_rubert_ensemble(text)
-        except Exception as e:
-            print(f"⚠️ ruBERT+Ensemble қате: {e}. NB+ruBERT-ке ауысамыз.")
-
-    if "nb_rubert" in MODELS:
-        return predict_nb_rubert(text)
-
-    raise RuntimeError("Ешқандай модель болжау жасай алмады.")
+    return {
+        "fraud_probability":  fraud_prob,
+        "normal_probability": 1.0 - fraud_prob,
+        "model_used":         MODEL_NAME,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -497,8 +420,7 @@ document.getElementById("analyzeAudioBtn").addEventListener("click",async()=>{
 # ---------------------------------------------------------------------------
 @app.route("/health")
 def health():
-    loaded = {k: type(v).__name__ for k, v in MODELS.items() if not isinstance(v, str)}
-    return jsonify({"status": "ok", "model": MODEL_NAME, "results_dir": RESULTS_DIR, "loaded": loaded})
+    return jsonify({"status": "ok", "model": MODEL_NAME, "results_dir": RESULTS_DIR})
 
 @app.route("/")
 def index():

@@ -482,7 +482,7 @@ if best_key == "CNN-LSTM (optimized)":
     joblib.dump(keras_tokenizer, os.path.join(OUTPUT_DIR, "best_model_tokenizer.pkl"))
     print("   Сақталды: best_model.keras + best_model_tokenizer.pkl")
 else:
-    # NB + BERT немесе SBERT + Ensemble
+    # NB + BERT немесе ruBERT + Ensemble
     joblib.dump(results[best_key]["model"], os.path.join(OUTPUT_DIR, "best_model.pkl"))
     joblib.dump(rubert, os.path.join(OUTPUT_DIR, "best_model_rubert.pkl"))
     print("   Сақталды: best_model.pkl + best_model_rubert.pkl")

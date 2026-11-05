@@ -26,7 +26,7 @@ The system supports:
 ## Key Features
 
 - Comparison of three classifiers: CNN-LSTM, ruBERT + Ensemble, NB + ruBERT
-- Automatic fallback to the next available model
+- The server uses only the model with the best F1-score
 - Fraud keyword markers for explanation
 - Risk labels: LOW, MEDIUM, HIGH
 - Decision output: normal, suspicious, fraud
@@ -54,8 +54,8 @@ The system supports:
 - text is pasted directly, or an audio file is transcribed by Whisper (Russian)
 
 2. Model inference
-- CNN-LSTM predicts the fraud probability
-- if it fails, the server falls back to ruBERT + Ensemble, then to NB + ruBERT
+- `train_models_new.py` compares the models and records the best one in `results_new2/results_summary.json`
+- the server loads only that model and uses it to predict the fraud probability
 
 3. Decision generation
 
@@ -103,7 +103,7 @@ pip install -r requirements.txt
 
 On Windows, `setup_env.bat` does steps 2 and 3 for you.
 
-4. For audio transcription, install ffmpeg and add it to PATH, or set `FFMPEG_DIR` to the folder that contains it.
+4. Audio transcription uses the ffmpeg from `imageio-ffmpeg` by default. To use your own, add it to PATH or set `FFMPEG_DIR` to the folder that contains it.
 
 ---
 

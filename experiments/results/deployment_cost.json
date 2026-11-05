@@ -1,0 +1,31 @@
+{
+  "size_mb": {
+    "ensemble_classifier": 4.8,
+    "rubert_encoder": 714.1,
+    "cnn_lstm": 24.6,
+    "keras_tokenizer": 0.6,
+    "whisper_base": 145.3,
+    "android_debug_apk": 31.1
+  },
+  "load_s": {
+    "ensemble": 7.0,
+    "cnn_lstm": 1.1
+  },
+  "latency": {
+    "ensemble": {
+      "median_ms": 62.2,
+      "p95_ms": 78.3
+    },
+    "cnn_lstm": {
+      "median_ms": 28.1,
+      "p95_ms": 30.0
+    },
+    "texts": 200
+  },
+  "whisper": {
+    "clips": 30,
+    "median_audio_s": 10.5,
+    "median_transcribe_s": 0.95,
+    "real_time_factor": 0.083
+  }
+}

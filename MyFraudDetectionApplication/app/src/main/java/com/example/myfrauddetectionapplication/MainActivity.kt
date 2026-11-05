@@ -106,7 +106,7 @@ fun FraudAnalyzerApp() {
     val scope   = rememberCoroutineScope()
 
     // State
-    var serverUrl       by remember { mutableStateOf("http://10.0.2.2:5000") }
+    var serverUrl       by remember { mutableStateOf("http://10.0.2.2:8000") }
     var selectedTab     by remember { mutableIntStateOf(0) }
     var transcript      by remember { mutableStateOf("") }
     var selectedUri     by remember { mutableStateOf<Uri?>(null) }

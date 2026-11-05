@@ -15,8 +15,10 @@ def get_whisper():
     if _whisper_model is None:
         try:
             import whisper
-            ffmpeg_path = r"C:\Users\LOQ\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.1-full_build\bin"
-            os.environ["PATH"] = ffmpeg_path + os.pathsep + os.environ.get("PATH", "")
+            # ffmpeg должен быть в PATH, либо укажи папку с ним в FFMPEG_DIR
+            ffmpeg_dir = os.environ.get("FFMPEG_DIR")
+            if ffmpeg_dir:
+                os.environ["PATH"] = ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
             _whisper_model = whisper.load_model("base", device="cpu")
         except ImportError:
             raise RuntimeError("openai-whisper не установлен. Запусти: pip install openai-whisper")
@@ -103,12 +105,6 @@ FRAUD_KEYWORDS = [
 # ---------------------------------------------------------------------------
 # Утилиталар
 # ---------------------------------------------------------------------------
-def clean_text(text: str) -> str:
-    text = text.lower()
-    text = re.sub(r"http\S+", "", text)
-    text = re.sub(r"[^a-zA-Zа-яА-ЯёЁ\s]", "", text)
-    return text.strip()
-
 def find_markers(text: str) -> list:
     text_lower = text.lower()
     found = [kw for kw in FRAUD_KEYWORDS if kw in text_lower]
@@ -130,7 +126,7 @@ def get_suspicious_segments(text: str) -> list:
 # ---------------------------------------------------------------------------
 # Болжау — CNN-LSTM негізгі, fallback: ruBERT+Ensemble → NB+ruBERT
 # ---------------------------------------------------------------------------
-MAX_LEN = 128   # CNN-LSTM үшін max sequence length
+MAX_LEN = 100   # должно совпадать с MAX_LEN в train_models_new.py
 
 def predict_cnn_lstm(text: str) -> dict:
     """CNN-LSTM арқылы болжау."""
@@ -196,22 +192,24 @@ def predict_nb_rubert(text: str) -> dict:
 
 def predict(text: str) -> dict:
     """Негізгі модель: CNN-LSTM → ruBERT+Ensemble → NB+ruBERT."""
-    cleaned = clean_text(text)
+    # Текст не чистим: модели обучены на text_label_preprocessed.csv без очистки,
+    # а прежняя очистка к тому же удаляла казахские буквы и цифры.
+    text = text.strip()
 
     if "cnn_lstm" in MODELS and "keras_tokenizer" in MODELS:
         try:
-            return predict_cnn_lstm(cleaned)
+            return predict_cnn_lstm(text)
         except Exception as e:
             print(f"⚠️ CNN-LSTM қате: {e}. ruBERT+Ensemble-ге ауысамыз.")
 
     if "rubert_encoder" in MODELS and "rubert_ensemble" in MODELS:
         try:
-            return predict_rubert_ensemble(cleaned)
+            return predict_rubert_ensemble(text)
         except Exception as e:
             print(f"⚠️ ruBERT+Ensemble қате: {e}. NB+ruBERT-ке ауысамыз.")
 
     if "nb_rubert" in MODELS:
-        return predict_nb_rubert(cleaned)
+        return predict_nb_rubert(text)
 
     raise RuntimeError("Ешқандай модель болжау жасай алмады.")
 

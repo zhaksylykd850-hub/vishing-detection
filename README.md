@@ -1,6 +1,6 @@
 # Social Engineering Fraud Detection Using User Behavior Analysis and Machine Learning
 
-This repository contains a machine learning prototype for detecting fraudulent and social engineering conversations based on text and call transcript analysis. The system combines transformer-based text classification with rule-based behavioral indicators to estimate fraud probability, assign a risk level, and highlight suspicious conversation fragments.
+This repository contains a machine learning prototype for detecting fraudulent and social engineering conversations in Russian text, SMS messages and call recordings. A trained classifier estimates the fraud probability, and the system assigns a risk level, gives a recommendation and highlights suspicious conversation fragments.
 
 ---
 
@@ -15,158 +15,138 @@ The goal of this project is to identify potentially fraudulent communication sce
 - other social engineering tactics
 
 The system supports:
-- single text analysis
-- full call transcript analysis
+- text and call transcript analysis
+- audio transcription with Whisper
 - suspicious segment extraction
 - risk scoring with explanation
-- local API and browser interface
+- local API, browser interface and Android client
 
 ---
 
 ## Key Features
 
-- Transformer-based fraud classification
-- Behavioral feature extraction from text
-- Hybrid decision logic (ML + heuristics)
-- Transcript segmentation for suspicious detection
-- Risk labels: LOW, MEDIUM, HIGH, CRITICAL
+- Comparison of three classifiers: CNN-LSTM, ruBERT + Ensemble, NB + ruBERT
+- Automatic fallback to the next available model
+- Fraud keyword markers for explanation
+- Risk labels: LOW, MEDIUM, HIGH
 - Decision output: normal, suspicious, fraud
 - Flask web interface
-- CLI testing support
-- Text augmentation utilities
+- Android application (Kotlin, Jetpack Compose)
 
 ---
 
 ## Repository Structure
 
-MyNNProjectForMaster/
-- AugFile.py
-- FraudDetector.py
-- TestFile.py
-- fraud_dataset_clean_final.csv
-- requirements.txt
-- server.py
-- setup_env.bat
-- text_utils.py
-- trainFile.py
+- `server.py` - Flask API and web interface
+- `train_models_new.py` - trains and compares the models, saves them to `results_new2/`
+- `preprocessing.py` - cleans `merged_dataset.csv` into `text_label_preprocessed.csv`
+- `translate_and_merge.py`, `merge_datasets.py` - dataset translation and merging
+- `MyFraudDetectionApplication/` - Android client
+- `NewDatasetAndNewTrainModels/` - separate TF-IDF experiment, not used by the server
+- `notUsableFiles/` - old files, not used
+- `requirements.txt`, `setup_env.bat` - environment setup
 
 ---
 
 ## How It Works
 
-The pipeline follows these steps:
+1. Input
+- text is pasted directly, or an audio file is transcribed by Whisper (Russian)
 
-1. Input preprocessing
-- transcript cleaning  
-- speaker normalization  
-- masking sensitive data  
-- text normalization  
+2. Model inference
+- CNN-LSTM predicts the fraud probability
+- if it fails, the server falls back to ruBERT + Ensemble, then to NB + ruBERT
 
-2. Structured feature extraction
-The system identifies behavioral signals such as:
-- code/SMS verification request  
-- money transfer request  
-- urgency  
-- threat language  
-- authority impersonation  
-- sensitive data request  
-- remote access request  
-- victim confusion or resistance  
+3. Decision generation
 
-3. Model inference  
-A transformer model predicts fraud probability.
+| Fraud probability | Class | Risk |
+|---|---|---|
+| 0.75 and above | fraud | HIGH |
+| 0.45 to 0.75 | suspicious | MEDIUM |
+| below 0.45 | normal | LOW |
 
-4. Heuristic adjustment  
-The probability is adjusted using explicit fraud indicators and safe patterns.
-
-5. Decision generation  
-The system outputs:
-- fraud probability  
-- predicted class  
-- risk level  
-- decision reasons  
-- recommendation  
-- suspicious segments  
+4. Explanation
+- keyword markers and the most suspicious sentences are added to the response
+- markers are used for explanation only and do not change the probability
 
 ---
 
 ## Example Use Cases
 
-- post-call fraud screening  
-- customer support monitoring  
-- social engineering detection  
-- banking / telecom anti-fraud systems  
-- behavioral cybersecurity research  
+- post-call fraud screening
+- customer support monitoring
+- social engineering detection
+- banking / telecom anti-fraud systems
+- behavioral cybersecurity research
 
 ---
 
 ## Installation
 
-1. Clone the repository
+1. Clone the repository and enter its folder
 
-git clone  
-cd MyNNProjectForMaster  
+2. Create a virtual environment
 
-2. Create a virtual environment  
-
-python -m venv venv  
+python -m venv .venv
 
 Activate it:
 
-Windows  
-venv\Scripts\activate  
+Windows
+.venv\Scripts\activate
 
-Linux / macOS  
-source venv/bin/activate  
+Linux / macOS
+source .venv/bin/activate
 
-3. Install dependencies  
+3. Install dependencies
 
-pip install -r requirements.txt  
+pip install -r requirements.txt
 
----
+On Windows, `setup_env.bat` does steps 2 and 3 for you.
 
-## Requirements
-
-Main dependencies:
-- transformers  
-- torch  
-- pandas  
-- numpy  
-- scikit-learn  
-- joblib  
-- flask  
+4. For audio transcription, install ffmpeg and add it to PATH, or set `FFMPEG_DIR` to the folder that contains it.
 
 ---
 
 ## Running the Project
 
-Option 1: Run the web interface  
+1. Train the models
 
-python server.py  
+The trained models are not stored in the repository, so run this once:
 
-Then open the local URL and input a transcript.
+python train_models_new.py
 
-Option 2: CLI testing  
+The models are saved to `results_new2/`. To use another folder, set the `RESULTS_DIR` environment variable when starting the server.
 
-python TestFile.py --model-dir path/to/model --text "Здравствуйте, я звоню из банка. Назовите код из SMS."  
+2. Start the server
 
-Or from file:  
+python server.py
 
-python TestFile.py --model-dir path/to/model --file sample.txt  
+Then open http://localhost:8000 and input a transcript or upload an audio file.
+
+3. Android client (optional)
+
+Open `MyFraudDetectionApplication` in Android Studio. The default server address `http://10.0.2.2:8000` works from the emulator. On a real device, enter the local IP address of the computer running the server.
 
 ---
 
-## Expected Output
+## API
 
-The system returns JSON with:
+- `GET /health` - server and model status
+- `POST /transcribe` - form field `audio`, returns `transcript`
+- `POST /analyze-call` - JSON body `{"transcript": "..."}`
 
-- predicted_class  
-- fraud_probability  
-- risk_level  
-- decision_reasons  
-- markers  
-- recommendation  
-- suspicious_segments  
+`/analyze-call` returns JSON with:
+
+- predicted_class
+- fraud_probability
+- normal_probability
+- risk_level
+- recommendation
+- markers
+- decision_reasons
+- suspicious_segments
+- model_used
+- features
 
 ---
 
@@ -177,22 +157,22 @@ This project is part of a Master’s research:
 Detection and prevention of social engineering attacks using machine learning and user behavior analysis.
 
 Focus areas:
-- cybersecurity  
-- NLP  
-- behavioral analysis  
-- fraud detection  
-- interpretable ML  
+- cybersecurity
+- NLP
+- behavioral analysis
+- fraud detection
+- interpretable ML
 
 ---
 
 ## Potential Improvements
 
-- multilingual datasets  
-- improved model fine-tuning  
-- real-time detection  
-- dialogue-aware models  
-- explainable AI visualization  
-- production integration 
+- multilingual datasets
+- improved model fine-tuning
+- real-time detection
+- dialogue-aware models
+- explainable AI visualization
+- production integration
 
 ## License
 

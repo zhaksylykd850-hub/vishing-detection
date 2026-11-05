@@ -181,13 +181,13 @@ print("   Keras Tokenizer дайын.")
 # ─────────────────────────────────────────
 COLORS = {
     "NB + BERT":            "#1565C0",
-    "SBERT + Ensemble":     "#00695C",
+    "ruBERT + Ensemble":    "#00695C",
     "CNN-LSTM (optimized)": "#6A1B9A",
 }
 
 SHORT_NAMES = {
     "NB + BERT":            "NB + BERT",
-    "SBERT + Ensemble":     "SBERT + Ensemble",
+    "ruBERT + Ensemble":    "ruBERT + Ensemble",
     "CNN-LSTM (optimized)": "CNN-LSTM (optimized)",
 }
 

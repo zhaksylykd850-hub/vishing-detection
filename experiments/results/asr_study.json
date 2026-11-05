@@ -1,0 +1,104 @@
+{
+  "ruBERT + Ensemble": {
+    "corpus_test": {
+      "text": {
+        "recall": 0.9,
+        "precision": 1.0,
+        "f1": 0.9473684210526316,
+        "tp": 45,
+        "fn": 5,
+        "fp": 0,
+        "tn": 50
+      },
+      "asr": {
+        "recall": 0.74,
+        "precision": 1.0,
+        "f1": 0.8505747126436781,
+        "tp": 37,
+        "fn": 13,
+        "fp": 0,
+        "tn": 50
+      },
+      "decision_flips": 8
+    },
+    "challenge": {
+      "text": {
+        "recall": 0.75,
+        "precision": 0.9230769230769231,
+        "f1": 0.8275862068965517,
+        "tp": 12,
+        "fn": 4,
+        "fp": 1,
+        "tn": 15
+      },
+      "asr": {
+        "recall": 0.6875,
+        "precision": 0.9166666666666666,
+        "f1": 0.7857142857142857,
+        "tp": 11,
+        "fn": 5,
+        "fp": 1,
+        "tn": 15
+      },
+      "decision_flips": 3
+    }
+  },
+  "CNN-LSTM": {
+    "corpus_test": {
+      "text": {
+        "recall": 0.78,
+        "precision": 1.0,
+        "f1": 0.8764044943820225,
+        "tp": 39,
+        "fn": 11,
+        "fp": 0,
+        "tn": 50
+      },
+      "asr": {
+        "recall": 0.76,
+        "precision": 1.0,
+        "f1": 0.8636363636363636,
+        "tp": 38,
+        "fn": 12,
+        "fp": 0,
+        "tn": 50
+      },
+      "decision_flips": 3
+    },
+    "challenge": {
+      "text": {
+        "recall": 0.6875,
+        "precision": 1.0,
+        "f1": 0.8148148148148148,
+        "tp": 11,
+        "fn": 5,
+        "fp": 0,
+        "tn": 16
+      },
+      "asr": {
+        "recall": 0.4375,
+        "precision": 1.0,
+        "f1": 0.6086956521739131,
+        "tp": 7,
+        "fn": 9,
+        "fp": 0,
+        "tn": 16
+      },
+      "decision_flips": 4
+    }
+  },
+  "asr_quality": {
+    "challenge": {
+      "n": 32,
+      "cer_mean": 0.045986715166111775,
+      "wer_mean": 0.13245937431913632,
+      "wer_median": 0.10025062656641603
+    },
+    "corpus_test": {
+      "n": 100,
+      "cer_mean": 0.10014700557723598,
+      "wer_mean": 0.25726447532258256,
+      "wer_median": 0.2
+    }
+  }
+}

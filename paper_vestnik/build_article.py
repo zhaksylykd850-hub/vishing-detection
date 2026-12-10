@@ -1,6 +1,7 @@
 """Build the Vestnik ToU article (.docx). Run from the project root:
     python paper_vestnik/build_article.py <path-to-python-docx-dir>
-Writes paper_vestnik/article_full.docx (with authors) and paper_vestnik/article_blind.docx (for review).
+Writes paper_vestnik/Жаксылык_ДО_Статья.docx (with authors) and paper_vestnik/Без_авторов_Статья.docx (for review).
+Phone numbers are read from paper_vestnik/private_contacts.py, which is not committed.
 """
 import os
 import sys
@@ -52,11 +53,43 @@ def para(doc, text="", *, bold=False, italic=False, size=14, align=WD_ALIGN_PARA
     return p
 
 
+URL_RE = r"https?://[^\s;,]+?(?=[.,;]?(?:\s|$))"
+
+
+def hyperlink(p, url, size=14):
+    """Active (clickable) external link, shown as blue underlined text."""
+    r_id = p.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                            is_external=True)
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), r_id)
+    run = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    fonts = OxmlElement("w:rFonts")
+    for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        fonts.set(qn(a), FONT)
+    color, underline, sz = OxmlElement("w:color"), OxmlElement("w:u"), OxmlElement("w:sz")
+    color.set(qn("w:val"), "0563C1")
+    underline.set(qn("w:val"), "single")
+    sz.set(qn("w:val"), str(size * 2))
+    for el in (fonts, color, underline, sz):
+        rpr.append(el)
+    t = OxmlElement("w:t")
+    t.text = url
+    t.set(qn("xml:space"), "preserve")
+    run.append(rpr)
+    run.append(t)
+    link.append(run)
+    p._p.append(link)
+
+
 def add_runs(p, text, bold=False, italic=False, size=14):
-    """Supports **bold** and ^superscript^ fragments."""
+    """Supports **bold**, ^superscript^ fragments and active https:// links."""
     import re
-    for part in re.split(r"(\*\*.+?\*\*|\^.+?\^)", text):
+    for part in re.split(r"(\*\*.+?\*\*|\^.+?\^|" + URL_RE + ")", text):
         if not part:
+            continue
+        if re.fullmatch(URL_RE, part):
+            hyperlink(p, part, size)
             continue
         is_bold = len(part) > 4 and part.startswith("**") and part.endswith("**")
         is_sup = len(part) > 2 and part.startswith("^") and part.endswith("^")
@@ -106,9 +139,9 @@ def header_block(doc, lang, blind):
         para(doc, EMAIL, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, size=12)
         para(doc, "", indent=0)
     para(doc, TITLES[lang], bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, after=8)
-    label = {"ru": "Аннотация", "kz": "Аңдатпа", "en": "Abstract"}[lang]
-    kw = {"ru": "Ключевые слова", "kz": "Түйінді сөздер", "en": "Keywords"}[lang]
-    para(doc, f"{label}. {ABSTRACTS[lang]}", italic=True, size=12, left=1, right=1, indent=0, after=6)
+    kw = {"ru": "Ключевые слова", "kz": "Кілтті сөздер", "en": "Keywords"}[lang]
+    # The journal prints the abstract without a heading
+    para(doc, ABSTRACTS[lang], italic=True, size=12, left=1, right=1, indent=0, after=6)
     para(doc, f"{kw}: {KEYWORDS[lang]}.", italic=True, size=12, left=1, right=1, indent=0, after=8)
 
 
@@ -140,10 +173,10 @@ def build(blind):
     para(doc, "Список использованных источников", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0,
          before=8, after=4)
     for i, ref in enumerate(refs, 1):
-        para(doc, f"{i} {ref}", size=12)
+        para(doc, f"{i} {ref}", size=14)
     para(doc, "References", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, before=8, after=4)
     for i, ref in enumerate(refs_lat, 1):
-        para(doc, f"{i} {ref}", size=12)
+        para(doc, f"{i} {ref}", size=14)
     for lang in ("kz", "en"):
         para(doc, "", indent=0)
         header_block(doc, lang, blind)
@@ -154,7 +187,8 @@ def build(blind):
             for line in AUTHOR_INFO[lang][1:]:
                 para(doc, line, size=12, after=4)
             para(doc, "", indent=0)
-    name = "article_blind.docx" if blind else "article_full.docx"
+    # File names required by the journal: "Фамилия_Инициалы_Статья" and "Без_авторов_Статья"
+    name = "Без_авторов_Статья.docx" if blind else "Жаксылык_ДО_Статья.docx"
     doc.save(os.path.join("paper_vestnik", name))
     print("saved", name)
 

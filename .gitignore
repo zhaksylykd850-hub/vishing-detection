@@ -39,3 +39,6 @@ notUsableFiles/
 results_new/
 results_new2/
 new_datasets/
+
+# Personal contact data for the Vestnik article
+paper_vestnik/private_contacts.py

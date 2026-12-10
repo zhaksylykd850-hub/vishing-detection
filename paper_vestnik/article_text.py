@@ -2,6 +2,11 @@
 """Text of the Vestnik ToU article. Numbers in the results come from
 experiments/results/channel_study.json (see paper_vestnik/results_numbers.txt)."""
 
+try:
+    from private_contacts import PHONE_AUTHOR, PHONE_SUPERVISOR
+except ImportError:
+    PHONE_AUTHOR = PHONE_SUPERVISOR = "____________"
+
 MRNTI = "81.93.29"
 EMAIL = "*e-mail: dauletzh03@mail.ru"
 
@@ -12,11 +17,14 @@ AUTHORS = {
 }
 AFFIL = {
     "ru": ["^1^Казахский национальный университет имени аль-Фараби, Республика Казахстан, г. Алматы",
-           "ORCID: 0009-0003-3272-4687; 0000-0001-7982-9804"],
+           "ORCID: https://orcid.org/0009-0003-3272-4687",
+           "ORCID: https://orcid.org/0000-0001-7982-9804"],
     "kz": ["^1^Әл-Фараби атындағы Қазақ ұлттық университеті, Қазақстан Республикасы, Алматы қ.",
-           "ORCID: 0009-0003-3272-4687; 0000-0001-7982-9804"],
+           "ORCID: https://orcid.org/0009-0003-3272-4687",
+           "ORCID: https://orcid.org/0000-0001-7982-9804"],
     "en": ["^1^Al-Farabi Kazakh National University, Republic of Kazakhstan, Almaty",
-           "ORCID: 0009-0003-3272-4687; 0000-0001-7982-9804"],
+           "ORCID: https://orcid.org/0009-0003-3272-4687",
+           "ORCID: https://orcid.org/0000-0001-7982-9804"],
 }
 
 TITLES = {
@@ -52,7 +60,7 @@ ABSTRACTS = {
           "синтетикалық дауыспен дыбысталып, төрт жағдайдан өткізілді: бұрмаланусыз, G.711 арнасы "
           "(300–3400 Гц, 8 кГц, μ-заң) және сигнал/шу қатынасы 10 және 0 дБ болатын сөйлеу шуы қосылған "
           "сол арна. Телефон арнасы сөздерді тану қатесін тек 1–2 пунктке арттырды, ал 10 дБ шу оны "
-          "30–41 %-ға дейін көтеріп, анықталған алаяқтық жазбалар санын 200-ден 159-дан 140-қа дейін "
+          "30–41 %-ға дейін көтеріп, анықталған алаяқтық жазбалар санын 200 жазбаның ішінде 159-дан 140-қа дейін "
           "азайтты; 0 дБ кезінде тану толықтай бұзылды. Бұл ретте ROC-AUC 0,98–0,99 деңгейінде қалды: "
           "танылған сөйлеу ықтималдықтарды төмен ығыстырады, бірақ олардың ретін іс жүзінде бұзбайды. "
           "Бір дауыстың транскрипттерінде таңдалып, екінші дауысқа көшірілген шек F1 мәнін 0,82–0,89-дан "
@@ -87,19 +95,20 @@ KEYWORDS = {
 
 INTRO = [
     ("h", "Введение"),
-    ("p", "Телефонное мошенничество (вишинг) остаётся одним из самых массовых видов атак социальной "
-          "инженерии. Злоумышленник представляется сотрудником банка, полиции или оператора связи, "
-          "создаёт ощущение срочности и добивается от жертвы кода из SMS, перевода денег или установки "
-          "программы удалённого доступа. Поскольку атака ведётся обычной речью, а не вредоносным кодом, "
-          "защита должна оценивать смысл сказанного. Отсюда типичная архитектура систем защиты: речь "
-          "переводится в текст системой автоматического распознавания речи (ASR), а затем текст "
-          "оценивается классификатором."),
-    ("p", "Большинство работ по обнаружению мошеннических сообщений оценивают классификаторы на чистом "
-          "тексте SMS. Для этого применяются гибридные сети CNN-LSTM [1], модели, устойчивые к "
-          "искажениям текста на устройстве [2], и признаки трансформеров [3]; обзоры [4, 5] подтверждают, "
-          "что основным объектом остаются текстовые корпуса. Работы по голосовому каналу анализируют "
-          "сам звуковой сигнал [6] и не измеряют, как ведёт себя текстовый классификатор после "
-          "распознавания речи. Для русского и казахского языков таких оценок практически нет, хотя "
+    ("p", "Вишинг, то есть обман по голосовому каналу связи, относится к наиболее распространённым "
+          "приёмам социальной инженерии. Типичный сценарий строится на доверии к организации и на "
+          "дефиците времени: звонящий ссылается на банк, правоохранительные органы или оператора, "
+          "сообщает о «подозрительной операции» и подталкивает собеседника к немедленному действию. "
+          "Вредоносного кода в такой атаке нет, поэтому сигнатурные средства защиты бесполезны, и "
+          "решение приходится принимать по содержанию разговора. На практике это реализуется двумя "
+          "последовательными модулями: автоматическое распознавание речи (ASR) формирует транскрипт, "
+          "после чего текстовый классификатор оценивает его подозрительность."),
+    ("p", "Большинство работ по обнаружению мошеннических сообщений проверяют классификаторы на "
+          "аккуратно набранном тексте SMS. В этой линии исследований применяются гибридные сети CNN-LSTM [1], модели, устойчивые к "
+          "искажениям текста на устройстве [2], и признаки трансформеров [3]; обзоры [4; 5] подтверждают, "
+          "что основным объектом остаются текстовые корпуса. Если же источником служит голос, "
+          "внимание обычно сосредоточено на акустических признаках [6], а вопрос о том, сколько "
+          "точности текстовый классификатор теряет из-за ошибок распознавателя, остаётся открытым. Для русского и казахского языков таких оценок практически нет, хотя "
           "значение языковой специфики корпуса показано, например, для смишинга на суахили [7]."),
     ("p", "В предыдущей работе авторов была создана система обнаружения русскоязычного вишинга и "
           "смишинга, включающая Flask-сервер, модуль распознавания речи Whisper и Android-приложение, "
@@ -122,21 +131,22 @@ INTRO = [
 
 METHODS = [
     ("h", "Материалы и методы"),
-    ("p", "**Система.** Исследуемая система состоит из трёх частей. Android-приложение (Kotlin, Jetpack "
-          "Compose) позволяет вставить текст разговора или выбрать аудиофайл; транскрипт показывается "
-          "пользователю и может быть исправлен перед анализом. Сервер на Flask принимает аудио на "
-          "конечной точке /transcribe и текст на /analyze-call. Распознавание выполняет модель Whisper "
-          "base [10] с принудительным русским языком. Классификатор — ансамбль с мягким голосованием "
+    ("p", "**Система.** Объект исследования — клиент-серверный прототип. Мобильный клиент для Android "
+          "написан на Kotlin с интерфейсом Jetpack Compose; пользователь либо вводит текст разговора, "
+          "либо загружает аудиозапись, а полученный транскрипт до отправки на анализ можно "
+          "отредактировать. Серверная часть на Flask предоставляет два HTTP-метода: один превращает "
+          "аудио в текст, другой возвращает оценку текста. Для распознавания используется Whisper "
+          "base [10], язык задаётся явно (русский). Классификатор — ансамбль с мягким голосованием "
           "(логистическая регрессия, случайный лес из 200 деревьев и калиброванный линейный SVM) над "
-          "768-мерными векторами предложений модели DeepPavlov/rubert-base-cased-sentence [11, 12]. "
+          "768-мерными векторами предложений модели DeepPavlov/rubert-base-cased-sentence [11; 12]. "
           "Сервер возвращает вероятность P(fraud) и трёхуровневое решение: норма при P < 0,45, "
           "подозрительно при 0,45 ≤ P < 0,75, мошенничество при P ≥ 0,75; ключевые маркеры и "
           "подозрительный фрагмент выводятся для объяснения и на вероятность не влияют."),
-    ("p", "Классификатор обучен на корпусе из 5 585 русскоязычных текстов (4 675 нормальных и 910 "
-          "мошеннических), полученном машинным переводом коллекции SMS Spam Collection [13] и "
-          "дополненном текстами, имитирующими мошеннические звонки [8]. В настоящей работе модель не "
-          "переобучалась: использовалась сохранённая модель, чтобы измерить влияние именно звукового "
-          "тракта."),
+    ("p", "Обучающие данные классификатора описаны в [8]: это русскоязычный корпус, основу которого "
+          "составляет машинный перевод SMS Spam Collection [13], дополненный сообщениями с "
+          "мошенническими сценариями звонков; доля мошеннического класса около 16 %. Чтобы изменения "
+          "результата можно было отнести только к звуковому тракту, классификатор в этой работе не "
+          "дообучался и использовался в том виде, в каком он развёрнут на сервере."),
     ("p", "**Тестовые данные.** Использованы два набора, не участвовавшие в обучении: 200 текстов из "
           "отложенной части корпуса (по 100 на класс, случайный отбор среди текстов из 5–60 слов с долей "
           "кириллицы более 60 %) и контрольный набор из 32 сообщений в стиле телефонного разговора "
@@ -149,17 +159,17 @@ METHODS = [
           "полосовой фильтр Баттерворта 6-го порядка 300–3400 Гц, понижение частоты дискретизации до "
           "8 кГц и 8-битное квантование по μ-закону (μ = 255), что соответствует кодеку G.711 [9], с "
           "обратным повышением до 16 кГц; phone_b10 и phone_b0 — то же после добавления «babble»-шума "
-          "с отношением сигнал/шум 10 и 0 дБ. Babble-шум, как в работах по аугментации речи [14, 15], "
+          "с отношением сигнал/шум 10 и 0 дБ. Babble-шум, как в работах по аугментации речи [14; 15], "
           "формировался смешением шести случайных фраз другого голоса, не совпадающих с проверяемым "
           "текстом; генератор случайных чисел фиксировался для каждой записи, поэтому шум одинаков для "
           "всех моделей."),
     ("fig", "fig1_scheme.png", 16.0, "Рисунок 1 – Схема экспериментального стенда"),
     ("p", "**Распознавание и метрики.** Модель Whisper base применялась ко всем 1 856 записям "
           "(232 текста × 2 голоса × 4 условия). Для сравнения размеров модели tiny и small запускались "
-          "на голосе Irina в условиях clean и phone_b10. Ошибка распознавания слов вычислялась как "
-          "WER = (S + D + I) / N, где S, D, I — число замен, удалений и вставок слов, N — число слов "
-          "исходного текста; перед сравнением текст приводился к нижнему регистру, «ё» заменялась на "
-          "«е», знаки препинания удалялись. Для обнаружения использовались полнота (recall) по классу "
+          "на голосе Irina в условиях clean и phone_b10. Качество транскрипта оценивалось долей "
+          "ошибочных слов WER: расстояние Левенштейна между последовательностями слов транскрипта и "
+          "исходного текста делилось на длину исходного текста в словах. Обе строки предварительно "
+          "нормализовались: нижний регистр, «ё» заменялась на «е», пунктуация удалялась. Для обнаружения использовались полнота (recall) по классу "
           "fraud, число ложных тревог, F1-мера и ROC-AUC; положительный класс — fraud. Скорость "
           "распознавания оценивалась коэффициентом реального времени RTF = t_обр / t_аудио."),
     ("p", "**Перенос порога.** Порог решения, максимизирующий F1, подбирался по сетке 0,05–0,95 с шагом "
@@ -168,90 +178,113 @@ METHODS = [
           "результаты. Подобранный порог сравнивался со стандартным значением "
           "0,5 и с порогом, подобранным на исходном тексте. Такой перекрёстный по голосам протокол "
           "исключает подгонку порога на тех же записях, на которых он оценивается."),
-    ("p", "Вычисления выполнены на процессоре Intel Core i5-12400F (16 ГБ ОЗУ) без графического "
-          "ускорителя, Python 3.8, PyTorch 2.1, openai-whisper 20250625. Работа приложения проверена на "
-          "эмуляторе Android (API 37) с локальным сервером."),
+    ("p", "Все замеры, включая время распознавания, получены только на центральном процессоре "
+          "(Intel Core i5-12400F, 16 ГБ ОЗУ; Python 3.8, PyTorch 2.1, пакет openai-whisper версии "
+          "20250625). Для снимков экрана мобильный клиент запускался в эмуляторе Android (API 37) и "
+          "обращался к серверу на том же компьютере."),
 ]
 
-REFERENCES = [
-    "Mehmood M.K., Arshad H., Alawida M., Mehmood A. Enhancing smishing detection: a deep learning approach "
-    "for improved accuracy and reduced false positives // IEEE Access. – 2024. – Vol. 12. – P. 137176–137193. "
-    "https://doi.org/10.1109/ACCESS.2024.3463871",
-    "Seo J.W., Lee J.S., Kim H., Lee J., Han S., Cho J., Lee C.-H. On-device smishing classifier resistant to "
-    "text evasion attack // IEEE Access. – 2024. – Vol. 12. – P. 4762–4779. "
-    "https://doi.org/10.1109/ACCESS.2024.3349577",
-    "Ghourabi A., Alohaly M. Enhancing spam message classification and detection using transformer-based "
-    "embedding and ensemble learning // Sensors. – 2023. – Vol. 23, No. 8. – Art. 3861. "
-    "https://doi.org/10.3390/s23083861",
-    "Al Saidat M.R., Yerima S.Y., Shaalan K. Advancements of SMS spam detection: a comprehensive survey of NLP "
-    "and ML techniques // Procedia Computer Science. – 2024. – Vol. 244. – P. 248–259. "
-    "https://doi.org/10.1016/j.procs.2024.10.198",
-    "Wilk-Jakubowski J.L., Pawlik L., Wilk-Jakubowski G., Sikora A. Machine learning and neural networks for "
-    "phishing detection: a systematic review (2017–2024) // Electronics. – 2025. – Vol. 14, No. 18. – "
-    "Art. 3744. https://doi.org/10.3390/electronics14183744",
-    "Naidu R. Voice analysis system for detection of vishing using deep learning // International Journal of "
-    "Health Sciences. – 2022. – Vol. 6, No. S1. – P. 10457–10466. https://doi.org/10.53730/ijhs.v6nS1.7520",
-    "Mambina I.S., Ndibwile J.D., Michael K.F. Classifying Swahili smishing attacks for mobile money users: "
-    "a machine-learning approach // IEEE Access. – 2022. – Vol. 10. – P. 83061–83074. "
-    "https://doi.org/10.1109/ACCESS.2022.3196464",
-    "Жақсылық Д.О., Кенжебаева М.О. Машиналық оқыту технологиялары негізінде орыс тіліндегі вишинг және "
-    "смишинг шабуылдарын анықтау және талдау жүйесін құру // Computer Science and Applied Mathematics: "
-    "XI Халықаралық ғылыми-практикалық конференция материалдары. – Алматы, 2026. – Т. 2. – Б. 288–293.",
-    "ITU-T Recommendation G.711. Pulse code modulation (PCM) of voice frequencies. – Geneva: International "
-    "Telecommunication Union, 1988. – 12 p.",
-    "Radford A., Kim J.W., Xu T., Brockman G., McLeavey C., Sutskever I. Robust speech recognition via "
-    "large-scale weak supervision // Proceedings of the 40th International Conference on Machine Learning "
-    "(ICML). – 2023. – P. 28492–28518.",
-    "Kuratov Y., Arkhipov M. Adaptation of deep bidirectional multilingual transformers for Russian language "
-    "// arXiv preprint. – 2019. – arXiv:1905.07213. https://doi.org/10.48550/arXiv.1905.07213",
-    "Reimers N., Gurevych I. Sentence-BERT: sentence embeddings using Siamese BERT-networks // Proceedings "
-    "of EMNLP-IJCNLP 2019. – Hong Kong, 2019. – P. 3982–3992. https://doi.org/10.18653/v1/D19-1410",
-    "Almeida T.A., Hidalgo J.M.G., Yamakami A. Contributions to the study of SMS spam filtering: new "
-    "collection and results // Proceedings of the 11th ACM Symposium on Document Engineering. – 2011. – "
-    "P. 259–262. https://doi.org/10.1145/2034691.2034742",
-    "Snyder D., Chen G., Povey D. MUSAN: a music, speech, and noise corpus // arXiv preprint. – 2015. – "
-    "arXiv:1510.08484. https://doi.org/10.48550/arXiv.1510.08484",
-    "Ko T., Peddinti V., Povey D., Khudanpur S. Audio augmentation for speech recognition // Proceedings of "
-    "Interspeech 2015. – Dresden, 2015. – P. 3586–3589. https://doi.org/10.21437/Interspeech.2015-711",
-    "Guo C., Pleiss G., Sun Y., Weinberger K.Q. On calibration of modern neural networks // Proceedings of "
-    "the 34th International Conference on Machine Learning (ICML). – 2017. – P. 1321–1330.",
+# References in GOST 7.1-2003 style. Each entry: (authors as "Surname, I. O.", rest of the record).
+# The list is ordered by first citation in the text; {T} and {E} become the material designation.
+_REFS = [
+    ("Mehmood, M. K., Arshad, H., Alawida, M., Mehmood, A.",
+     "Enhancing smishing detection: a deep learning approach for improved accuracy and reduced false positives "
+     "{T} // IEEE Access. – 2024. – Vol. 12. – P. 137176–137193. – DOI: 10.1109/ACCESS.2024.3463871."),
+    ("Seo, J. W., Lee, J. S., Kim, H., Lee, J., Han, S., Cho, J., Lee, C.-H.",
+     "On-device smishing classifier resistant to text evasion attack {T} // IEEE Access. – 2024. – Vol. 12. – "
+     "P. 4762–4779. – DOI: 10.1109/ACCESS.2024.3349577."),
+    ("Ghourabi, A., Alohaly, M.",
+     "Enhancing spam message classification and detection using transformer-based embedding and ensemble "
+     "learning {T} // Sensors. – 2023. – Vol. 23, No. 8. – Art. 3861. – DOI: 10.3390/s23083861."),
+    ("Al Saidat, M. R., Yerima, S. Y., Shaalan, K.",
+     "Advancements of SMS spam detection: a comprehensive survey of NLP and ML techniques {T} // Procedia "
+     "Computer Science. – 2024. – Vol. 244. – P. 248–259. – DOI: 10.1016/j.procs.2024.10.198."),
+    ("Wilk-Jakubowski, J. L., Pawlik, L., Wilk-Jakubowski, G., Sikora, A.",
+     "Machine learning and neural networks for phishing detection: a systematic review (2017–2024) {T} // "
+     "Electronics. – 2025. – Vol. 14, No. 18. – Art. 3744. – DOI: 10.3390/electronics14183744."),
+    ("Naidu, R.",
+     "Voice analysis system for detection of vishing using deep learning {T} // International Journal of "
+     "Health Sciences. – 2022. – Vol. 6, No. S1. – P. 10457–10466. – DOI: 10.53730/ijhs.v6nS1.7520."),
+    ("Mambina, I. S., Ndibwile, J. D., Michael, K. F.",
+     "Classifying Swahili smishing attacks for mobile money users: a machine-learning approach {T} // IEEE "
+     "Access. – 2022. – Vol. 10. – P. 83061–83074. – DOI: 10.1109/ACCESS.2022.3196464."),
+    ("Жақсылык, Д. О., Кенжебаева, М. О.",
+     "Машиналық оқыту технологиялары негізінде орыс тіліндегі вишинг және смишинг шабуылдарын анықтау және "
+     "талдау жүйесін құру {T} // Информатика и прикладная математика : материалы XI Междунар. науч.-практ. "
+     "конф. (Алматы, 7–11 октября 2026 г.). – Алматы, 2026. – Т. 2. – С. 288–293."),
+    ("",
+     "ITU-T Recommendation G.711. Pulse code modulation (PCM) of voice frequencies {T}. – Geneva : "
+     "International Telecommunication Union, 1988. – 12 p."),
+    ("Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., Sutskever, I.",
+     "Robust speech recognition via large-scale weak supervision {T} // Proceedings of the 40th International "
+     "Conference on Machine Learning (ICML). – Honolulu, 2023. – P. 28492–28518."),
+    ("Kuratov, Y., Arkhipov, M.",
+     "Adaptation of deep bidirectional multilingual transformers for Russian language {E} // arXiv. – 2019. – "
+     "arXiv:1905.07213. – DOI: 10.48550/arXiv.1905.07213."),
+    ("Reimers, N., Gurevych, I.",
+     "Sentence-BERT: sentence embeddings using Siamese BERT-networks {T} // Proceedings of EMNLP-IJCNLP 2019. – "
+     "Hong Kong, 2019. – P. 3980–3990. – DOI: 10.18653/v1/D19-1410."),
+    ("Almeida, T. A., Hidalgo, J. M. G., Yamakami, A.",
+     "Contributions to the study of SMS spam filtering: new collection and results {T} // Proceedings of the "
+     "11th ACM Symposium on Document Engineering. – Mountain View, 2011. – P. 259–262. – "
+     "DOI: 10.1145/2034691.2034742."),
+    ("Snyder, D., Chen, G., Povey, D.",
+     "MUSAN: a music, speech, and noise corpus {E} // arXiv. – 2015. – arXiv:1510.08484. – "
+     "DOI: 10.48550/arXiv.1510.08484."),
+    ("Ko, T., Peddinti, V., Povey, D., Khudanpur, S.",
+     "Audio augmentation for speech recognition {T} // Proceedings of Interspeech 2015. – Dresden, 2015. – "
+     "P. 3586–3589. – DOI: 10.21437/Interspeech.2015-711."),
+    ("Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q.",
+     "On calibration of modern neural networks {T} // Proceedings of the 34th International Conference on "
+     "Machine Learning (ICML). – Sydney, 2017. – P. 1321–1330."),
 ]
 
-REFERENCES_LAT = list(REFERENCES)
-REFERENCES_LAT[7] = (
-    "Zhaqsylyq D.O., Kenzhebaeva M.O. Mashinalyq oqytu tehnologiyalary negizinde orys tilindegi vishing jane "
-    "smishing shabuyldaryn anyqtau jane taldau jujesin quru [Development of a system for detecting and "
-    "analysing Russian-language vishing and smishing attacks based on machine learning technologies] // "
-    "Computer Science and Applied Mathematics: Proceedings of the XI International Scientific and Practical "
-    "Conference. – Almaty, 2026. – Vol. 2. – P. 288–293. [in Kazakh]")
+# Romanized record of the only Cyrillic source (GOST 7.79-2000), with the title translated in brackets
+_REF8_LAT = ("Zhaqsylyk, D. O., Kenzhebaeva, M. O.",
+             "Mashinalyq oqytu tehnologiyalary negizinde orys tilindegi vishing jane smishing shabuyldaryn anyqtau "
+             "jane taldau zhuiesin quru [Development of a system for detecting and analysing Russian-language "
+             "vishing and smishing attacks based on machine learning technologies] [Text]. In Informatika i "
+             "prikladnaya matematika : materialy XI Mezhdunar. nauch.-prakt. konf. [Computer Science and Applied "
+             "Mathematics : Proceedings of the XI International Scientific and Practical Conference]. – Almaty, "
+             "2026. – Vol. 2. – P. 288–293. [in Kazakh]")
+
+
+def _entry(authors, rest, text, electronic):
+    rest = rest.replace("{T}", text).replace("{E}", electronic)
+    return f"**{authors}** {rest}" if authors else rest
+
+
+REFERENCES = [_entry(a, r, "[Текст]", "[Электронный ресурс]") for a, r in _REFS]
+REFERENCES_LAT = [_entry(a, r, "[Text]", "[Electronic resource]").replace(" // ", ". In ") for a, r in _REFS]
+REFERENCES_LAT[7] = _entry(*_REF8_LAT, "", "")
 
 AUTHOR_INFO = {
     "kz": ["Авторлар туралы мәліметтер",
-           "Жақсылық Дәулет Оралбекұлы* – «Ақпараттық қауіпсіздік жүйелері» білім беру бағдарламасының "
+           "Жақсылык Дәулет Оралбекұлы* – «Ақпараттық қауіпсіздік жүйелері» білім беру бағдарламасының "
            "магистранты, әл-Фараби атындағы Қазақ ұлттық университеті, 050040, Қазақстан Республикасы, "
-           "Алматы қ., әл-Фараби даңғылы, 71, e-mail: dauletzh03@mail.ru, тел.: ____________, "
+           "Алматы қ., әл-Фараби даңғылы, 71, e-mail: dauletzh03@mail.ru, тел.: " + PHONE_AUTHOR + ", "
            "ORCID: https://orcid.org/0009-0003-3272-4687.",
            "Кенжебаева Мерей Омаровна – PhD, киберқауіпсіздік және криптология кафедрасының "
            "қауымдастырылған профессорының м.а., әл-Фараби атындағы Қазақ ұлттық университеті, 050040, "
-           "Қазақстан Республикасы, Алматы қ., e-mail: kenzhebayevamerey@gmail.com, тел.: ____________, "
+           "Қазақстан Республикасы, Алматы қ., e-mail: kenzhebayevamerey@gmail.com, тел.: " + PHONE_SUPERVISOR + ", "
            "ORCID: https://orcid.org/0000-0001-7982-9804."],
     "ru": ["Сведения об авторах",
            "Жаксылык Даулет Оралбекулы* – магистрант образовательной программы «Системы информационной "
            "безопасности», Казахский национальный университет имени аль-Фараби, 050040, Республика "
-           "Казахстан, г. Алматы, пр. аль-Фараби, 71, e-mail: dauletzh03@mail.ru, тел.: ____________, "
+           "Казахстан, г. Алматы, пр. аль-Фараби, 71, e-mail: dauletzh03@mail.ru, тел.: " + PHONE_AUTHOR + ", "
            "ORCID: https://orcid.org/0009-0003-3272-4687.",
            "Кенжебаева Мерей Омаровна – PhD, и.о. ассоциированного профессора кафедры кибербезопасности и "
            "криптологии, Казахский национальный университет имени аль-Фараби, 050040, Республика "
-           "Казахстан, г. Алматы, e-mail: kenzhebayevamerey@gmail.com, тел.: ____________, "
+           "Казахстан, г. Алматы, e-mail: kenzhebayevamerey@gmail.com, тел.: " + PHONE_SUPERVISOR + ", "
            "ORCID: https://orcid.org/0000-0001-7982-9804."],
     "en": ["Information about the authors",
            "Zhaqsylyk Daulet Oralbekuly* – Master's student, Information Security Systems programme, "
            "Al-Farabi Kazakh National University, 71 al-Farabi Ave., 050040, Almaty, Republic of "
-           "Kazakhstan, e-mail: dauletzh03@mail.ru, phone: ____________, "
+           "Kazakhstan, e-mail: dauletzh03@mail.ru, phone: " + PHONE_AUTHOR + ", "
            "ORCID: https://orcid.org/0009-0003-3272-4687.",
            "Kenzhebayeva Merey Omarovna – PhD, Acting Associate Professor, Department of Cybersecurity and "
            "Cryptology, Al-Farabi Kazakh National University, 050040, Almaty, Republic of Kazakhstan, "
-           "e-mail: kenzhebayevamerey@gmail.com, phone: ____________, "
+           "e-mail: kenzhebayevamerey@gmail.com, phone: " + PHONE_SUPERVISOR + ", "
            "ORCID: https://orcid.org/0000-0001-7982-9804."],
 }
 
@@ -291,19 +324,20 @@ RESULTS = [
           "процентных пункта и уменьшают число обнаруженных записей на три. Основной фактор — "
           "посторонняя речь. При SNR 10 дБ WER голоса Irina возрастает до 40,5 %, а обнаружение по двум "
           "голосам падает до 140 из 200. При SNR 0 дБ распознавание практически разрушается: Whisper "
-          "выдаёт обрывки слов на разных языках, WER превышает 70–100 %, и обнаруживается лишь 36 записей. "
+          "выдаёт обрывки слов на разных языках, WER достигает 71–104 %, и обнаруживается лишь 36 записей. "
           "Женский голос Irina оказался заметно чувствительнее к шуму, чем мужской Pavel, хотя на чистой "
           "речи их WER совпадают. Это показывает, что вывод об устойчивости нельзя делать по одному "
           "голосу."),
     ("fig", "fig3_channel.png", 16.0,
      "Рисунок 3 – Ошибка распознавания (а) и полнота обнаружения (б) по условиям и голосам, Whisper base"),
-    ("p", "Важно, что во всех условиях, кроме 0 дБ, ложных тревог не возникает, а ROC-AUC остаётся на "
-          "уровне 0,98–0,99. Следовательно, распознанная речь почти не ухудшает способность модели "
+    ("p", "Важно, что ложных тревог на корпусе не возникает ни в одном условии, а ROC-AUC во всех "
+          "условиях, кроме 0 дБ, остаётся на уровне 0,98–0,99. Следовательно, распознанная речь почти не ухудшает способность модели "
           "упорядочивать сообщения по степени подозрительности; ухудшается калибровка. Распределения "
           "вероятностей на рисунке 4 подтверждают это: оценки нормальных сообщений остаются около нуля "
           "(медиана 0,01), а оценки мошеннических смещаются вниз — медиана 0,79 на чистой речи, 0,71 при "
-          "10 дБ и 0,07 при 0 дБ. Часть мошеннических записей оказывается между 0,1 и 0,5, т. е. ниже "
-          "порога, но выше всех нормальных."),
+          "10 дБ и 0,07 при 0 дБ. Заметная часть мошеннических записей (31 на чистой речи и 43 при "
+          "10 дБ) получает оценки от 0,1 до 0,5, т. е. ниже порога, но выше, чем у 99 % нормальных "
+          "сообщений (99-й процентиль для них — 0,27–0,28)."),
     ("fig", "fig4_scores.png", 16.0,
      "Рисунок 4 – Распределение вероятности P(fraud) для 200 текстов корпуса по условиям (два голоса)"),
     ("p", "**Перенос порога.** Поскольку упорядочение сохраняется, естественно попытаться сдвинуть порог. "
@@ -363,7 +397,7 @@ RESULTS = [
 
 CONCLUSIONS = [
     ("h", "Информация о финансировании"),
-    ("p", "Исследование выполнено без внешнего финансирования."),
+    ("p", "Работа выполнена по инициативе авторов, грантовой или иной внешней поддержки не было."),
     ("h", "Выводы"),
 ]  # conclusion paragraphs are appended below once the model-size numbers are known
 

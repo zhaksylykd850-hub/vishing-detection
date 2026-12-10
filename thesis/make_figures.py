@@ -84,7 +84,7 @@ for name, y, colour in rows:
         ax.scatter(v, y + k * 0.07, s=46, color=colour, zorder=3)
 ax.scatter([0.870, 0.918], [1.72, 1.72], marker="D", s=46, facecolors="none", edgecolors=INK, zorder=3)
 ax.text(0.870, 1.5, "Сақталған модель 0,870", ha="center", fontsize=11, color=INK)
-ax.text(0.906, 1.5, "Жарияланған [36] 0,918", ha="center", fontsize=11, color=INK)
+published = ax.text(0.906, 1.5, "Жарияланған [36] 0,918", ha="center", fontsize=11, color=INK)
 ax.set_yticks([1, 2])
 ax.set_yticklabels(["ruBERT + Ensemble", "CNN-LSTM"], fontsize=12)
 ax.set_ylim(0.75, 2.55)
@@ -97,6 +97,9 @@ for side in ("top", "right", "left"):
     ax.spines[side].set_visible(False)
 ax.tick_params(axis="y", length=0)
 fig.savefig(os.path.join(OUT, "seed_f1.png"), dpi=170, bbox_inches="tight", facecolor="white")
+# The presentation has no reference list, so its copy names the source instead of [36].
+published.set_text("Жарияланған (CSAM 2026) 0,918")
+fig.savefig(os.path.join(OUT, "seed_f1_slide.png"), dpi=170, bbox_inches="tight", facecolor="white")
 plt.close(fig)
 
 
